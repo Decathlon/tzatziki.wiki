@@ -57,45 +57,45 @@ This implementation will implements all the interfaces defined just above with P
 
 ## Gherkin steps
 Navigate to an url with the possibility to wait for an element
-```
+```gherkin
 browser navigate to 'url' (waiting 'cssSelector' (visible))
 ```
 
 Perform an action (CLICK, FILL...) with optional parameters on one or multiple elements.
-```
+```gherkin
 we perform a 'action' (with 'parameters...') on 'cssSelector' (waiting 'cssSelector' (visible)) 
 ```
 
 Perform a list of actions ordered
-```
+```gherkin
 we perform a list of actions :
  yaml : 
  - action : FILL
    parameters : fill input
-   css_selector : #select1
-   wait_for: #save_button
+   css_selector : '#select1'
+   wait_for: '#save_button'
    wait_for_visible: true
  - action : CLICK
-   css_selector : #button1
+   css_selector : '#button1'
 ```
 
 Assert an html element is on page optionally with attributes
-```
+```gherkin
 the page contains 'cssSelector' (visible) (with attributes 'key1:value1', 'key2:value2'...)
 ```
 
 Assert html elements are on page providing yaml list
-```
+```gherkin
 the page contains :
  yaml : 
- - css_selector : #select1
+ - css_selector : '#select1'
    attributes :
    - key : required
      value: true
    - key : style
      value : 'display:block'
    visible : true
- - css_selector : #button1
+ - css_selector : '#button1'
    attributes :
    - key : name
      value: 'button_name'
@@ -104,7 +104,7 @@ the page contains :
 ```
 
 Assert what browser url is
-```
+```gherkin
 browser url is 'url'
 ```
 
@@ -121,7 +121,7 @@ save-button: "//button[contains(@class,'MuiButton-root') and @aria-label='Save']
 
 We can directly use it in feature test :
 
-```
+```gherkin
 we perform a CLICK on save-button
 ```
 
@@ -132,9 +132,29 @@ Maybe also add the possibility to use variable in constant :
 ```yaml
 mui-button: "//button[contains(@class,'MuiButton-root') and @aria-label=%1]"
 ```
-```
+```gherkin
 we perform a CLICK on click-button('Save')
 ```
+
+## Mocking Operation Steps
+It can be useful to mock external api calls performed by the browser during our test. In order to do that we can reuse and adapt the syntax created in tzatziki-http module to define mocks.
+
+```gherkin
+Given that in browser "http://backend/something" is mocked as:
+  """
+  request:
+    method: POST
+    body:
+      type: User
+      payload:
+        name: bob
+        id: 1
+  response:
+    status: ACCEPTED
+  """
+```
+
+We can also add other syntax provided by tzatziki-http.
 
 ## Setup
 
@@ -144,6 +164,10 @@ User needs only to import tzatziki-front and an implementation (tzatziki-playwri
 ### Browser configuration
 Browser type can be setup using env variable : TZATZIKI_BROWSER\
 Some others parameters could also be taken into account like headless etc...
+
+### Screenshot on test failure ?
+Add a property to take a screenshot on test failure\
+_Check how we can implement that and how it can be integrated in test report_
 
 ## Parallel testing
 This module must take into account that tests could be run in parallel so we need to develop proper thread isolation with browser.
